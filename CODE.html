@@ -1,0 +1,202 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>Square Matrix Inverse Calculator</title>
+
+<style>
+    body{
+        font-family: Arial, sans-serif;
+        background:#16b6cf42;
+        text-align:center;
+        margin:30px;
+    }
+
+    .container{
+        background:rgba(28, 124, 202, 0.414);
+        max-width:900px;
+        margin:auto;
+        padding:20px;
+        border-radius:10px;
+        box-shadow:0 0 10px rgba(0,0,0,0.2);
+    }
+
+    input[type=number]{
+        width:60px;
+        padding:5px;
+        margin:2px;
+        text-align:center;
+    }
+
+    button{
+        padding:10px 18px;
+        margin:10px;
+        font-size:16px;
+        cursor:pointer;
+    }
+
+    table{
+        margin:auto;
+    }
+
+    #result{
+        margin-top:20px;
+        font-size:18px;
+    }
+</style>
+
+</head>
+<body>
+
+<div class="container">
+
+<h2>Square Matrix Inverse Calculator</h2>
+
+<label>Matrix Size (n × n): </label>
+<input type="number" id="size" min="2" max="8" value="3">
+
+<button onclick="createMatrix()">Create Matrix</button>
+<button onclick="clearMatrix()">Clear</button>
+<div id="matrix"></div>
+
+<button onclick="inverseMatrix()">Compute Inverse</button>
+
+<div id="result"></div>
+
+</div>
+
+<script>
+
+function createMatrix(){
+
+    let n=parseInt(document.getElementById("size").value);
+
+    let html="<table>";
+
+    for(let i=0;i<n;i++){
+        html+="<tr>";
+
+        for(let j=0;j<n;j++){
+            html+=`<td><input type="number" id="cell-${i}-${j}" value="0"></td>`;
+        }
+
+        html+="</tr>";
+    }
+
+    html+="</table>";
+
+    document.getElementById("matrix").innerHTML=html;
+}
+
+createMatrix();
+function clearMatrix() {
+
+    let n = parseInt(document.getElementById("size").value);
+
+    // Clear every input box
+    for (let i = 0; i<n; i++) {
+        for (let j = 0; j<n; j++) {
+            document.getElementById(`cell-${i}-${j}`).value = "";
+        }
+    }
+
+    // Clear the inverse matrix output
+    document.getElementById("result").innerHTML = "";
+}
+function inverseMatrix(){
+
+    let n=parseInt(document.getElementById("size").value);
+
+    let A=[];
+
+    for(let i=0;i<n;i++){
+
+        A[i]=[];
+
+        for(let j=0;j<n;j++){
+            A[i][j]=parseFloat(document.getElementById(`cell-${i}-${j}`).value);
+        }
+    }
+
+    let I=[];
+
+    for(let i=0;i<n;i++){
+        I[i]=[];
+        for(let j=0;j<n;j++){
+            I[i][j]=(i===j)?1:0;
+        }
+    }
+
+    for(let i=0;i<n;i++){
+
+        let pivot=A[i][i];
+
+        if(pivot===0){
+
+            let swap=-1;
+
+            for(let k=i+1;k<n;k++){
+
+                if(A[k][i]!==0){
+                    swap=k;
+                    break;
+                }
+            }
+
+            if(swap===-1){
+                document.getElementById("result").innerHTML="<b>Matrix is not invertible.</b>";
+                return;
+            }
+
+            [A[i],A[swap]]=[A[swap],A[i]];
+            [I[i],I[swap]]=[I[swap],I[i]];
+
+            pivot=A[i][i];
+        }
+
+        for(let j=0;j<n;j++){
+            A[i][j]/=pivot;
+            I[i][j]/=pivot;
+        }
+
+        for(let k=0;k<n;k++){
+
+            if(k!==i){
+
+                let factor=A[k][i];
+
+                for(let j=0;j<n;j++){
+                    A[k][j]-=factor*A[i][j];
+                    I[k][j]-=factor*I[i][j];
+                }
+
+            }
+
+        }
+
+    }
+
+    let output="<h3>Inverse Matrix</h3><table border='1' cellpadding='8'>";
+
+    for(let i=0;i<n;i++){
+
+        output+="<tr>";
+
+        for(let j=0;j<n;j++){
+            output+=`<td>${I[i][j].toFixed(4)}</td>`;
+        }
+
+        output+="</tr>";
+    }
+
+    output+="</table>";
+
+    document.getElementById("result").innerHTML=output;
+
+}
+
+</script>
+
+</body>
+</html>
